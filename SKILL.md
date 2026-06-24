@@ -93,7 +93,7 @@ An issue can be moved to **RTBC** when ALL of the following are true:
 - [ ] There is an MR with code that correctly addresses the issue
 - [ ] CI pipeline passes (green on all databases)
 - [ ] No open reviewer threads on the MR
-- [ ] Any required Change Records exist (for API/behaviour changes)
+- [ ] Any required Change Records exist and are correctly formatted (for API/behaviour changes — see Step 7.5)
 - [ ] Test coverage exists for the fix
 - [ ] Coding standards pass (PHPCS clean)
 - [ ] Tests pass locally (fetch the branch, run the relevant test class in DDEV — see Step 3 and Step 6)
@@ -236,6 +236,57 @@ test: #3600644 Add test coverage for BC attribute pull-up without #type or #them
 ```
 
 **Important:** Commit messages and issue comments must not mention AI tools, automated assistants, or code generators. Write them as a normal contributor would.
+
+## Step 7.5: Write a Change Record (CR)
+
+A Change Record is required whenever the patch introduces a **public API change** — new interface methods, changed method signatures, new hooks, removed/renamed classes, or changed behaviour that module developers depend on.
+
+Create it at: `https://www.drupal.org/node/add/changenotice?field_project=3060&field_issue_links=ISSUE_URL`
+
+### Required fields
+
+| Field | Value |
+|-------|-------|
+| **Title** | Short noun phrase describing what changed, e.g. `setQuery() and getQuery() added to ConditionAggregateInterface` |
+| **Project** | Drupal core |
+| **Introduced in branch** | The target branch (e.g. `12.0.x`, `11.x`) |
+| **Introduced in version** | Leave blank unless the exact release tag is known — do not guess |
+| **Issue links** | Link to the issue |
+| **Impacts** | Module developers / Theme developers / Site builders (as appropriate) |
+
+### Description format
+
+Follow this exact structure — no more, no less:
+
+```
+Brief one-paragraph summary of what changed (which class/interface/method).
+
+METHOD_SIGNATURE_1
+METHOD_SIGNATURE_2
+
+Explain why these were added (what problem they solve), keeping it to 1-2 sentences.
+Do NOT include internal implementation details (e.g. "to avoid a cast to a concrete class").
+
+**Before**
+
+Describe the old behavior.
+
+**After**
+
+Describe the new behavior.
+
+**What you need to do**
+
+Concrete action for module developers. Be specific about who is affected and who is not.
+```
+
+### Key formatting rules (learned from alexpott's corrections)
+
+1. **Method signatures are plain text, not bullet lists.** Do not use `- method()` markdown bullets for listing methods — just list them as plain lines.
+2. **Omit internal implementation details.** Only include information relevant to a module developer extending or implementing the API. Details about why the core internals needed the change (e.g. "to avoid a cast", "because __clone() needed it") belong in the issue, not the CR.
+3. **Leave "Introduced in version" blank** if you only know the branch. The field is for a specific tag (e.g. `11.5.0`), not a dev branch.
+4. **"What you need to do" must be actionable.** State exactly which custom code needs changing and which does not (e.g. "If your class extends ConditionAggregateBase, no change is needed").
+5. **Status starts as Draft.** A maintainer will publish it when the issue is committed.
 
 ## Step 8: Get Push Access and Push
 
